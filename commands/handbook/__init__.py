@@ -1,7 +1,7 @@
-import fluxer
 from . import classes
 from utils import logger
-from utils.command import Command, Option, ARG_STRING, ARG_ENUM
+from utils.command import Command, Context, Option, OPT_ENUM
+from utils.option import OPT_STRING
 
 CHAPTERS = ["class"]
 chapters_formatted = ""
@@ -18,16 +18,16 @@ class Handbook(Command):
         self.options = [
             Option("chapter", 
                 description=f"The main handbook category to look for.", 
-                type=ARG_ENUM,
+                type=OPT_ENUM,
                 options=CHAPTERS
             ),
             Option("query",
                 description="The search query inside of the chapter. The available subcategories are dependent of each parent chapter.",
-                type=ARG_STRING
+                type=OPT_STRING
             ),
             Option("options",
                 description="Extra options to pass to the command. They are dependent on the parent chapter.",
-                type=ARG_STRING
+                type=OPT_STRING
             )
         ]
         self.aliases = [
@@ -39,13 +39,14 @@ class Handbook(Command):
             "hadndbook",
             "wiki"
         ]
+        self.category = "Gameplay"
 
-    async def callback(self, ctx: fluxer.Message, chapter: str = "", query: str = "", options: str = ""):
+    async def callback(self, ctx: Context, chapter: str = "", query: str = "", options: str = ""):
         if chapter == "" or chapter == None:
-            await logger.log_error(ctx, f"No chapter specified. Available chapters are: {chapters_formatted}")
+            await logger.reply_error(ctx, f"No chapter specified. Available chapters are: {chapters_formatted}")
             return
         
         if chapter.lower() == "class" or chapter.lower() == "classes":
             await classes.handle_class(ctx, query, options)
         else:
-            await logger.log_error(ctx, f"Unknown category. Available chapters are: {chapters_formatted}")
+            await logger.reply_error(ctx, f"Unknown category. Available chapters are: {chapters_formatted}")

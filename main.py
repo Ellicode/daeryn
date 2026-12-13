@@ -1,24 +1,65 @@
 import fluxer
+import discord
+from discord.ext import commands as dc
+
 import dotenv
 import os
 import commands
-from globals import MAIN_PREFIX
 import asyncio
+import traceback
+
+from globals import MAIN_PREFIX
+from utils.command import Platform
+from utils import logger
 
 dotenv.load_dotenv()
 
-bot = fluxer.Bot(command_prefix=[MAIN_PREFIX, MAIN_PREFIX.upper()], intents=fluxer.Intents.default())
+prefixes = [MAIN_PREFIX, MAIN_PREFIX.upper()]
 
-@bot.event
+fluxer_bot = fluxer.Bot(command_prefix=prefixes, intents=fluxer.Intents.default())
+
+intents = discord.Intents.default()
+intents.message_content = True
+
+class DiscordBot(dc.Bot):
+    async def setup_hook(self):
+        synced = await self.tree.sync()
+        logger.log(f"Synced {len(synced)} Discord slash commands")
+
+discord_bot = DiscordBot(command_prefix=prefixes, intents=intents, help_command=None)
+
+@fluxer_bot.event
 async def on_ready():
-    print(f"Bot is ready! Logged in as {bot.user.username}")
+    logger.log(f"Fluxer bot ready (Logged in as {fluxer_bot.user.username})")
 
-@bot.event
-async def on_message(ctx: fluxer.Message):
-    if ctx.author == bot.user:
-        return
+@discord_bot.event
+async def on_connect():
+    logger.log("Discord gateway connected")
 
-commands.setup(bot)
+@discord_bot.event
+async def on_ready():
+    logger.log(f"Discord bot ready (Logged in as {discord_bot.user.name})")
+
+commands.setup(fluxer_bot, Platform.FLUXER)
+commands.setup(discord_bot, Platform.DISCORD)
+
+async def run_bot(name, bot, token):
+    try:
+        logger.log(f"Starting {name}...")
+        await bot.start(token)
+    except Exception:
+        logger.error(f"{name} failed:")
+        traceback.print_exc()
+
+
+async def main():
+    await asyncio.gather(
+        run_bot("Discord", discord_bot, os.getenv("DISCORD_TOKEN")),
+        run_bot("Fluxer", fluxer_bot, os.getenv("FLUXER_TOKEN")),
+    )
 
 if __name__ == "__main__":
-    bot.run(os.getenv("TOKEN"))
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        logger.log("Shutting down...")

@@ -1,13 +1,12 @@
-import fluxer
 import time
-from utils.command import Command
+from utils.command import Command, Context
 
 class Ping(Command):
     def __init__(self):
         super().__init__("ping")
         self.description = "Tests the bot's latency"
 
-    async def callback(self, ctx: fluxer.Message):
+    async def callback(self, ctx: Context):
         start = time.perf_counter()
         msg = await ctx.reply(":ping_pong: **Pong!** Latency: ...")
         end = time.perf_counter()

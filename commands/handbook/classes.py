@@ -71,7 +71,7 @@ async def handle_class(ctx: fluxer.Message, query: str = "", options: str = ""):
         classes_res = await api.get(CLASSES_ENDPOINT)
         classes = classes_res.json().get("results")
         if classes == None:
-            await logger.log_error(ctx, "Invalid response format.")
+            await logger.reply_error(ctx, "Invalid response format.")
             return
 
         classes_formatted = ""
@@ -81,17 +81,17 @@ async def handle_class(ctx: fluxer.Message, query: str = "", options: str = ""):
                 classes_formatted += ", "
 
         if query == None:
-            await logger.log_error(ctx, f"No class provided.\nAvailable classes are: {classes_formatted}.")
+            await logger.reply_error(ctx, f"No class provided.\nAvailable classes are: {classes_formatted}.")
             return
         
         match = next((c for c in classes if c.get("index") == query), None)
         if match == None:
-            await logger.log_error(ctx, f"Unknown class name \"{query}\".\nAvailable classes are: {classes_formatted}.")
+            await logger.reply_error(ctx, f"Unknown class name \"{query}\".\nAvailable classes are: {classes_formatted}.")
             return
 
         url = match.get("url")
         if url == None:
-            await logger.log_error(ctx, "Could not find class URL.")
+            await logger.reply_error(ctx, "Could not find class URL.")
             return
 
         if match:
@@ -105,8 +105,8 @@ async def handle_class(ctx: fluxer.Message, query: str = "", options: str = ""):
                 else:
                     await show_class(ctx, query, class_res.json())
             except Exception as err:
-                await logger.log_error(ctx, f"Could not fetch class.\n**{type(err).__name__}**: {err}")
+                await logger.reply_error(ctx, f"Could not fetch class.\n**{type(err).__name__}**: {err}")
                 return
     except Exception as err:
-        await logger.log_error(ctx, f"Could not fetch classes.\n**{type(err).__name__}**: {err}")
+        await logger.reply_error(ctx, f"Could not fetch classes.\n**{type(err).__name__}**: {err}")
         return
