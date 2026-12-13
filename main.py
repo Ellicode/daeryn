@@ -6,6 +6,7 @@ import dotenv
 import os
 import commands
 import asyncio
+import pyfiglet
 import traceback
 
 from globals import MAIN_PREFIX
@@ -59,6 +60,8 @@ async def main():
     )
 
 if __name__ == "__main__":
+    print(f"\033[33m{pyfiglet.figlet_format("Daeryn-bot")}\033[0m\n")
+
     try:
         asyncio.run(main())
     except KeyboardInterrupt:
